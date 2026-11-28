@@ -1,4 +1,4 @@
-/* ZUBIDA Live2D voice avatar widget loader */
+/* ZUBIDA Live2D voice avatar widget loader (Lazy-mounted on interaction) */
 (function () {
   'use strict';
 
@@ -18,7 +18,7 @@
     return value === null || value === '' ? fallback : value;
   }
 
-  var base = me ? me.src.replace(/[^/]*$/, '') : '';
+  var base = me && me.src ? me.src.replace(/[^/]*$/, '') : 'js/';
   var widgetUrl = attr('data-widget', base + 'widget.html');
   var expandedWidth = parseInt(attr('data-width', '320'), 10) || 320;
   var expandedHeight = parseInt(attr('data-height', '400'), 10) || 400;
@@ -26,6 +26,11 @@
   var bottomOffset = parseInt(attr('data-bottom', '16'), 10) || 16;
   var startOpen = attr('data-open', 'false') === 'true';
   var isOpen = false;
+  var iframe = null;
+  var isWidgetReady = false;
+  var pendingSayText = '';
+  var hasPrefetched = false;
+
   var widgetOrigin = (function () {
     try { return new URL(widgetUrl, location.href).origin; } catch (err) { return '*'; }
   })();
@@ -44,8 +49,8 @@
     '#zubida-avatar-root .zaw-bubble{transition:transform .16s,box-shadow .16s;}' +
     '#zubida-avatar-root .zaw-bubble:hover{transform:scale(1.06);box-shadow:0 14px 28px rgba(30,58,138,.36);}' +
     '#zubida-avatar-root .zaw-bubble:active{transform:scale(.96);}' +
-    '#zubida-avatar-root .zaw-bubble:focus-visible{outline:3px solid rgba(245,158,11,.55);outline-offset:4px;}' +
-    '#zubida-avatar-root .zaw-bubble::after{content:"";position:absolute;inset:0;border-radius:999px;animation:zawpulse 2.4s ease-out infinite;pointer-events:none;}' +
+    '#zubida-avatar-root .zaw-bubble:focus-visible{outline:3px solid rgba(245,158,11,.85);outline-offset:4px;}' +
+    '@media (prefers-reduced-motion:no-preference){#zubida-avatar-root .zaw-bubble::after{content:"";position:absolute;inset:0;border-radius:999px;animation:zawpulse 2.4s ease-out infinite;pointer-events:none;}}' +
     '@keyframes zawpulse{0%{box-shadow:0 0 0 0 rgba(59,130,246,.45);}70%{box-shadow:0 0 0 15px rgba(59,130,246,0);}100%{box-shadow:0 0 0 0 rgba(59,130,246,0);}}' +
     '@media (max-width:480px){#zubida-avatar-root{right:12px!important;bottom:12px!important;}}';
   (document.head || document.documentElement).appendChild(style);
@@ -53,29 +58,66 @@
   var root = document.createElement('div');
   root.id = 'zubida-avatar-root';
 
-  var iframe = document.createElement('iframe');
-  iframe.src = iframeSrc;
-  iframe.title = 'ZUBIDA 租必達 AI 設備租賃客服';
-  iframe.setAttribute('allow', 'microphone; autoplay');
-  iframe.setAttribute('allowtransparency', 'true');
-  iframe.style.cssText = 'width:100%;height:100%;border:0;background:transparent;color-scheme:normal;display:block;pointer-events:auto;';
-
   var bubble = document.createElement('button');
   bubble.type = 'button';
   bubble.className = 'zaw-bubble';
   bubble.setAttribute('aria-label', '開啟 ZUBIDA 租必達 AI 設備租賃客服');
-  bubble.innerHTML = '<span style="font-size:24px;line-height:1">租</span><span style="position:absolute;right:-4px;top:-5px;background:#f97316;color:#fff;border-radius:999px;font-size:15px;width:24px;height:24px;display:grid;place-items:center;border:2px solid #fff">🎤</span>';
+  bubble.setAttribute('aria-expanded', 'false');
+
+  var bubbleLabel = document.createElement('span');
+  bubbleLabel.style.cssText = 'font-size:24px;line-height:1';
+  bubbleLabel.textContent = '租';
+
+  var bubbleBadge = document.createElement('span');
+  bubbleBadge.setAttribute('aria-hidden', 'true');
+  bubbleBadge.style.cssText = 'position:absolute;right:-4px;top:-5px;background:#f97316;color:#fff;border-radius:999px;font-size:15px;width:24px;height:24px;display:grid;place-items:center;border:2px solid #fff';
+  bubbleBadge.textContent = '🎤';
+
+  bubble.append(bubbleLabel, bubbleBadge);
   bubble.style.cssText = [
     'position:absolute', 'right:0', 'bottom:0', 'width:64px', 'height:64px',
     'border:0', 'border-radius:999px', 'cursor:pointer', 'font-weight:900',
     'background:linear-gradient(135deg,#1e3a8a,#3b82f6)', 'color:#fff',
     'box-shadow:0 10px 24px rgba(15,23,42,.28)',
-    'display:none', 'align-items:center', 'justify-content:center'
+    'display:flex', 'align-items:center', 'justify-content:center'
   ].join(';');
 
-  root.appendChild(iframe);
   root.appendChild(bubble);
   (document.body || document.documentElement).appendChild(root);
+
+  function prefetchWidgetResources() {
+    if (hasPrefetched || iframe) return;
+    hasPrefetched = true;
+    [widgetUrl, attr('data-knowledge', '')].forEach(function (href) {
+      if (!href) return;
+      var link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = href;
+      (document.head || document.documentElement).appendChild(link);
+    });
+  }
+
+  function ensureIframe() {
+    if (iframe) return iframe;
+    iframe = document.createElement('iframe');
+    iframe.src = iframeSrc;
+    iframe.title = 'ZUBIDA 租必達 AI 設備租賃客服';
+    iframe.setAttribute('allow', 'microphone; autoplay');
+    iframe.style.cssText = 'width:100%;height:100%;border:0;background:transparent;color-scheme:normal;display:none;pointer-events:auto;';
+    root.insertBefore(iframe, bubble);
+    return iframe;
+  }
+
+  function notifyWidgetVisibility(open) {
+    if (!iframe || !iframe.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage({
+        ns: NS_TO_WIDGET,
+        type: 'visibility',
+        open: !!open
+      }, widgetOrigin);
+    } catch (err) {}
+  }
 
   function getOpenSize() {
     var vw = window.innerWidth || document.documentElement.clientWidth || 360;
@@ -91,22 +133,29 @@
 
   function setOpen(open) {
     if (open) {
+      var frame = ensureIframe();
       var size = getOpenSize();
       root.style.width = size.w + 'px';
       root.style.height = size.h + 'px';
-      iframe.style.display = 'block';
+      frame.style.display = 'block';
       bubble.style.display = 'none';
+      bubble.setAttribute('aria-expanded', 'true');
       if (!isOpen) trackEvent('avatar_open', {});
       isOpen = true;
+      notifyWidgetVisibility(true);
     } else {
       root.style.width = '64px';
       root.style.height = '64px';
-      iframe.style.display = 'none';
+      if (iframe) iframe.style.display = 'none';
       bubble.style.display = 'flex';
+      bubble.setAttribute('aria-expanded', 'false');
       isOpen = false;
+      notifyWidgetVisibility(false);
     }
   }
 
+  bubble.addEventListener('pointerenter', prefetchWidgetResources, { once: true });
+  bubble.addEventListener('focus', prefetchWidgetResources, { once: true });
   bubble.addEventListener('click', function () { setOpen(true); });
 
   function cleanTrackParams(params) {
@@ -150,8 +199,24 @@
     if (widgetOrigin !== '*' && event.origin !== widgetOrigin) return;
     var data = event.data || {};
     if (data.ns !== NS_FROM_WIDGET) return;
-    if (data.type === 'close') setOpen(false);
-    if (data.type === 'ready') return;
+    if (data.type === 'close') {
+      setOpen(false);
+      bubble.focus();
+      return;
+    }
+    if (data.type === 'ready') {
+      isWidgetReady = true;
+      notifyWidgetVisibility(isOpen);
+      if (pendingSayText && iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({
+          ns: NS_TO_WIDGET,
+          type: 'say',
+          text: pendingSayText
+        }, widgetOrigin);
+        pendingSayText = '';
+      }
+      return;
+    }
     if (data.type === 'track') {
       trackEvent(data.eventName, data.params || {});
       return;
@@ -160,7 +225,7 @@
   });
 
   window.addEventListener('resize', function () {
-    if (iframe.style.display !== 'none') setOpen(true);
+    if (isOpen) setOpen(true);
   });
 
   setOpen(startOpen);
@@ -169,13 +234,16 @@
     open: function () { setOpen(true); },
     close: function () { setOpen(false); },
     say: function (text) {
+      var clean = String(text || '').slice(0, 600);
       setOpen(true);
-      if (iframe.contentWindow) {
+      if (isWidgetReady && iframe && iframe.contentWindow) {
         iframe.contentWindow.postMessage({
           ns: NS_TO_WIDGET,
           type: 'say',
-          text: String(text || '').slice(0, 600)
+          text: clean
         }, widgetOrigin);
+      } else {
+        pendingSayText = clean;
       }
     }
   };

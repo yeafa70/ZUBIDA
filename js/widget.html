@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZUBIDA 租必達 AI 設備租賃客服</title>
 <style>
   :root{
@@ -35,13 +35,17 @@
   .sugg:hover{background:#eff6ff}
   #dock{position:absolute;left:0;right:0;bottom:0;height:58px;padding:8px;background:rgba(255,255,255,.94);border-top:1px solid rgba(148,163,184,.25);backdrop-filter:blur(8px);z-index:10}
   .row{display:flex;gap:6px;align-items:center}
-  #type-input{flex:1;min-width:0;height:40px;border:1px solid rgba(148,163,184,.5);border-radius:999px;padding:0 12px;font-size:13px;outline:none;background:#fff;color:var(--ink)}
+  #type-input{flex:1;min-width:0;height:40px;border:1px solid rgba(148,163,184,.5);border-radius:999px;padding:0 12px;font-size:16px;outline:none;background:#fff;color:var(--ink)}
   #type-input:focus{border-color:rgba(59,130,246,.75);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
   .btn{height:40px;border:0;border-radius:999px;cursor:pointer;font-weight:900;flex:0 0 auto}
   #btn-send{width:40px;background:linear-gradient(135deg,var(--accent),var(--orange));color:#fff;font-size:17px}
   #btn-mic{min-width:48px;padding:0 10px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:13px;display:flex;gap:4px;align-items:center;justify-content:center}
   #btn-mic.listening{background:linear-gradient(135deg,#dc2626,var(--orange));animation:pulse 1.1s infinite}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+  @media(min-width:641px){
+    #type-input{font-size:13.5px}
+  }
   @media(max-width:480px){
     #avatarWrap{right:10px;top:112px;width:104px;height:150px}
     #chat{padding-right:116px}
@@ -54,21 +58,21 @@
 <body>
 <section id="card" aria-label="ZUBIDA 租必達 AI 設備租賃客服">
   <header id="head">
-    <div class="logo">租</div>
+    <div class="logo" aria-hidden="true">租</div>
     <div>
       <div class="title">ZUBIDA 租必達</div>
       <div class="sub">AI 設備租賃客服</div>
     </div>
-    <button id="btn-close" type="button" aria-label="收合">×</button>
+    <button id="btn-close" type="button" aria-label="收合客服視窗">×</button>
   </header>
   <div id="avatarWrap" aria-hidden="true"><div id="avatarFallback">👩‍💼</div></div>
   <main id="chat" aria-live="polite"></main>
-  <div id="suggestions"></div>
+  <div id="suggestions" role="group" aria-label="常見快速提問"></div>
   <div id="dock">
     <div class="row">
       <input id="type-input" maxlength="220" placeholder="問水冷扇、帳篷、發電機…" aria-label="輸入問題">
-      <button class="btn" id="btn-send" type="button" aria-label="送出">➤</button>
-      <button class="btn" id="btn-mic" type="button" aria-label="語音詢問"><span>🎤</span><span>語音</span></button>
+      <button class="btn" id="btn-send" type="button" aria-label="送出問題">➤</button>
+      <button class="btn" id="btn-mic" type="button" aria-label="語音詢問"><span aria-hidden="true">🎤</span><span>語音</span></button>
     </div>
   </div>
 </section>
@@ -114,7 +118,6 @@ let audioCtx = null;
 let analyser = null;
 let audioMouth = 0;
 let mouthValue = 0;
-let mouthTarget = 0.7;
 let isSpeaking = false;
 let useAudioMouth = false;
 let lipIds = ['ParamMouthOpenY'];
@@ -148,16 +151,10 @@ function trackAvatar(eventName, params) {
   });
 }
 
-function escapeHtml(text) {
-  return String(text || '').replace(/[&<>"']/g, function(ch) {
-    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch];
-  });
-}
-
 function addMessage(role, text) {
   const div = document.createElement('div');
   div.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
-  div.innerHTML = escapeHtml(text);
+  div.textContent = String(text || '');
   els.chat.appendChild(div);
   els.chat.scrollTop = els.chat.scrollHeight;
 }
@@ -177,10 +174,6 @@ function getKeywords(item) {
     if (keyword) list.push(keyword);
   });
   return list;
-}
-
-function findAnswer(question) {
-  return findAnswerInfo(question).answer;
 }
 
 function findAnswerInfo(question) {
@@ -333,10 +326,6 @@ function applyMouth(value) {
   } catch (e) {}
 }
 
-function setMouth(value) {
-  applyMouth(value);
-}
-
 function startMouth(useAudio) {
   isSpeaking = true;
   useAudioMouth = !!useAudio;
@@ -351,24 +340,6 @@ function stopMouth() {
   applyMouth(0);
 }
 
-function computeMouth() {
-  if (isSpeaking && useAudioMouth) {
-    mouthValue += (audioMouth - mouthValue) * 0.5;
-  } else if (isSpeaking) {
-    mouthTarget = Math.random() * 0.55 + 0.35;
-    mouthValue = 0.12 + 0.65 * mouthTarget * Math.abs(Math.sin(performance.now() / 115));
-  } else {
-    mouthValue = Math.max(0, mouthValue - 0.18);
-  }
-  return Math.max(0, Math.min(1, mouthValue));
-}
-
-function animateMouth() {
-  if (!installMouthTicker.installed) applyMouth(computeMouth());
-  requestAnimationFrame(animateMouth);
-}
-requestAnimationFrame(animateMouth);
-
 function installMouthTicker() {
   if (!app || installMouthTicker.installed) return;
   installMouthTicker.installed = true;
@@ -378,7 +349,7 @@ function installMouthTicker() {
       const target = useAudioMouth ? audioMouth : (0.18 + Math.random() * 0.72);
       mouthValue += (target - mouthValue) * 0.35;
       applyMouth(mouthValue);
-    } else {
+    } else if (mouthValue > 0.005) {
       mouthValue += (0 - mouthValue) * 0.35;
       applyMouth(mouthValue);
     }
@@ -394,11 +365,20 @@ function stopSpeaking() {
   stopMouth();
 }
 
+function buildMicChildren(iconText, labelText) {
+  const icon = document.createElement('span');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = iconText;
+  const label = document.createElement('span');
+  label.textContent = labelText;
+  return [icon, label];
+}
+
 function resetMicState() {
   listening = false;
   if (els.mic) {
     els.mic.classList.remove('listening');
-    els.mic.innerHTML = '<span>🎤</span><span>語音</span>';
+    els.mic.replaceChildren(...buildMicChildren('🎤', '語音'));
   }
 }
 
@@ -583,8 +563,7 @@ function handleQuestion(question, inputMethod) {
 }
 
 function initSuggestions() {
-  els.suggestions.innerHTML = '';
-  suggestions.forEach(function(text) {
+  const buttons = suggestions.map(function(text) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'sugg';
@@ -595,8 +574,9 @@ function initSuggestions() {
       trackAvatar('avatar_suggestion_click', gaParams(meta));
       handleQuestion(text, 'suggestion');
     });
-    els.suggestions.appendChild(btn);
+    return btn;
   });
+  els.suggestions.replaceChildren(...buttons);
 }
 
 function loadScript(src) {
@@ -690,7 +670,7 @@ function initSpeechRecognition() {
   recognition.onstart = function() {
     listening = true;
     els.mic.classList.add('listening');
-    els.mic.innerHTML = '<span>●</span><span>聆聽</span>';
+    els.mic.replaceChildren(...buildMicChildren('●', '聆聽'));
     trackAvatar('avatar_voice_start', {
       input_method: 'voice',
       question_category: 'general',
@@ -701,14 +681,10 @@ function initSpeechRecognition() {
     });
   };
   recognition.onend = function() {
-    listening = false;
-    els.mic.classList.remove('listening');
-    els.mic.innerHTML = '<span>🎤</span><span>語音</span>';
+    resetMicState();
   };
   recognition.onerror = function() {
-    listening = false;
-    els.mic.classList.remove('listening');
-    els.mic.innerHTML = '<span>🎤</span><span>語音</span>';
+    resetMicState();
     addMessage('bot', '語音辨識沒有成功，可以再按一次語音，或直接用打字詢問。');
   };
   recognition.onresult = function(event) {
@@ -760,6 +736,13 @@ function initUI() {
       els.send.click();
     }
   });
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      stopAllAudio();
+      trackAvatar('avatar_close', currentTtsParams());
+      postToParent('close');
+    }
+  });
   els.mic.addEventListener('click', function(){
     if (!recognition) {
       addMessage('bot', '這個瀏覽器目前不支援語音辨識，可以直接用打字詢問。');
@@ -775,6 +758,18 @@ function initUI() {
   window.addEventListener('message', function(event) {
     const data = event.data || {};
     if (data.ns !== 'avatar-widget-host') return;
+    if (data.type === 'visibility') {
+      if (app && app.ticker) {
+        if (data.open) {
+          app.ticker.start();
+          fitModel();
+        } else {
+          stopAllAudio();
+          app.ticker.stop();
+        }
+      }
+      return;
+    }
     if (data.type === 'say') {
       const text = String(data.text || '').slice(0, 600);
       if (text) {
