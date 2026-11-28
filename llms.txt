@@ -1,27 +1,30 @@
-# 租必達 ZUBIDA
+# 租必達 ZUBIDA（買樂開發企業社）
 
-租必達是位於苗栗縣竹南鎮的活動設備出租與銷售品牌，服務苗栗、竹南、頭份、新竹、桃園與台中部分活動需求。
+租必達位於苗栗縣竹南鎮，提供專業戶外與商業空間活動設備出租、銷售與整合規劃服務（包含水冷扇、活動帳篷、汽油發電機）。
 
-## 主要服務
-- 水冷扇出租與銷售
-- 活動帳篷出租與銷售
-- 發電機出租
-- 戶外活動設備整合規劃
+## 主要服務項目
+- 水冷扇出租與銷售（出租主力：40L / 60L / 105L；銷售機型：Lapolo 7L~105L、Kolin 30L~80L）
+- 活動帳篷出租、買斷與品牌客製化（常見規格：2×3 米、3×3 米、3×4.5 米；支援企業／市集 LOGO 頂布印製）
+- 發電機出租（一般款汽油發電機、手提箱式靜音款發電機）
+- 戶外活動「遮陽＋降溫＋供電」一站式現場動線與電力整合規劃
 
-## 服務區域
-苗栗市、竹南鎮、頭份市、造橋、後龍、新竹市、新竹縣、桃園、台中部分地區可洽詢。
+## 同心圓三層服務區域規範
+1. **第一圈｜核心快速配送圈（主力服務區）**：苗栗縣（竹南鎮、頭份市、苗栗市、造橋鄉、後龍鎮、通霄鎮等）、新竹市、新竹縣、桃園市、台中市。竹南門市發車調度快，並提供**來店自取免運費**。
+2. **第二圈｜雙北、彰投與全台大型專案支援圈**：台北市、新北市、彰化縣、南投縣及台灣其他縣市。針對**多台水冷扇、多頂帳篷、大型市集、政府機關、軍中教召、宮廟慶典、企業活動或多日租期專案**，可依設備數量、檔期與車程安排專車跨區配送支援（實際跨區案例包含：新北板橋大型活動一次支援 30 台水冷扇、大甲鎮瀾宮廟會、桃園公部門活動等）。
+3. **第三圈｜設備購買與客製化帳篷（全台出貨）**：水冷扇新機購買、活動帳篷買斷、品牌 LOGO 印製客製化帳篷，**台灣本島全區皆可訂購寄送**，亦可先租用體驗再評估購買（如台中團膳中央廚房先租後買案例）。
 
-## 重要頁面
+## 重要官方頁面
 - 首頁：https://zubida.buyhappygo.com/
-- 水冷扇出租：https://zubida.buyhappygo.com/cooler.html
-- 水冷扇降溫指南：https://zubida.buyhappygo.com/cooler-guide.html
-- 活動帳篷出租：https://zubida.buyhappygo.com/tent.html
-- 發電機出租：https://zubida.buyhappygo.com/generator.html
-- 發電機容量指南：https://zubida.buyhappygo.com/generator-guide.html
-- 活動設備懶人包：https://zubida.buyhappygo.com/event-equipment-guide.html
-- 活動案例：https://zubida.buyhappygo.com/cases.html
+- 設備租賃目錄與線上詢價單：https://zubida.buyhappygo.com/rent.html
+- 水冷扇出租與銷售：https://zubida.buyhappygo.com/cooler.html
+- 水冷扇降溫與規格指南：https://zubida.buyhappygo.com/cooler-guide.html
+- 活動帳篷出租與客製：https://zubida.buyhappygo.com/tent.html
+- 發電機出租與操作教學：https://zubida.buyhappygo.com/generator.html
+- 發電機瓦數容量與安全指南：https://zubida.buyhappygo.com/generator-guide.html
+- 戶外活動設備規劃懶人包：https://zubida.buyhappygo.com/event-equipment-guide.html
+- 實際服務與跨區支援案例：https://zubida.buyhappygo.com/cases.html
 
-## 聯絡方式
-電話：0920-633-116
-LINE：https://lin.ee/XM7224r
-地址：苗栗縣竹南鎮龍山路二段243-2號
+## 聯絡與門市資訊
+- 服務專線：0920-633-116
+- 官方 LINE 線上諮詢：https://lin.ee/XM7224r
+- 門市地址：350 苗栗縣竹南鎮龍山路二段243-2號（來店自取請先電話或 LINE 預約）
