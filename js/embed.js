@@ -35,10 +35,19 @@
     try { return new URL(widgetUrl, location.href).origin; } catch (err) { return '*'; }
   })();
 
+  function resolveUrl(raw) {
+    if (!raw) return '';
+    try { return new URL(raw, location.href).href; } catch (err) { return raw; }
+  }
+
   var params = new URLSearchParams();
   ['knowledge', 'model', 'api', 'voice', 'text', 'brand', 'title', 'log-api'].forEach(function (key) {
     var value = attr('data-' + key, '');
-    if (value) params.set(key.replace(/-([a-z])/g, function (_, ch) { return ch.toUpperCase(); }), value);
+    if (!value) return;
+    if (key === 'knowledge' || key === 'model' || key === 'api' || key === 'log-api') {
+      value = resolveUrl(value);
+    }
+    params.set(key.replace(/-([a-z])/g, function (_, ch) { return ch.toUpperCase(); }), value);
   });
   var iframeSrc = widgetUrl + (params.toString() ? (widgetUrl.indexOf('?') < 0 ? '?' : '&') + params.toString() : '');
 
